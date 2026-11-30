@@ -29,10 +29,9 @@ import org.hibernate.infra.replicate.jira.service.jira.model.rest.JiraTransition
 import org.hibernate.infra.replicate.jira.service.jira.model.rest.JiraUser;
 import org.hibernate.infra.replicate.jira.service.jira.model.rest.JiraVersion;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import tools.jackson.databind.ObjectMapper;
 
 @ApplicationScoped
 public class SampleJiraRestClient implements JiraRestClient {
@@ -251,263 +250,247 @@ public class SampleJiraRestClient implements JiraRestClient {
 	}
 
 	private JiraIssueLink sampleIssueLink(Long id) {
-		try {
-			return objectMapper.readValue("""
-					{
-					"id": "%1$s",
-					"self": "https://hibernate.atlassian.net/rest/api/2/issueLink/%1$s",
-					"type": {
-						"id": "10050",
-						"name": "Cause",
-						"inward": "caused by",
-						"outward": "causes",
-						"self": "https://hibernate.atlassian.net/rest/api/2/issueLinkType/10050"
-					},
-					"inwardIssue": {
-						"id": "77203",
-						"key": "JIRATEST1-1",
-						"self": "https://hibernate.atlassian.net/rest/api/2/issue/77203"
-					},
-					"outwardIssue": {
-						"id": "77237",
-						"key": "JIRATEST1-7",
-						"self": "https://hibernate.atlassian.net/rest/api/2/issue/77237"
-					}
-					}
-					""".formatted(id), JiraIssueLink.class);
-		} catch (JsonProcessingException e) {
-			throw new RuntimeException(e);
-		}
+		return objectMapper.readValue("""
+				{
+				"id": "%1$s",
+				"self": "https://hibernate.atlassian.net/rest/api/2/issueLink/%1$s",
+				"type": {
+					"id": "10050",
+					"name": "Cause",
+					"inward": "caused by",
+					"outward": "causes",
+					"self": "https://hibernate.atlassian.net/rest/api/2/issueLinkType/10050"
+				},
+				"inwardIssue": {
+					"id": "77203",
+					"key": "JIRATEST1-1",
+					"self": "https://hibernate.atlassian.net/rest/api/2/issue/77203"
+				},
+				"outwardIssue": {
+					"id": "77237",
+					"key": "JIRATEST1-7",
+					"self": "https://hibernate.atlassian.net/rest/api/2/issue/77237"
+				}
+				}
+				""".formatted(id), JiraIssueLink.class);
 	}
 
 	private JiraComment sampleComment(Long issueId, Long commentId) {
-		try {
-			return objectMapper.readValue(
-					"""
-							{
-							"self": "https://hibernate.atlassian.net/rest/api/2/issue/%1$s/comment/%2$s",
-							"id": "%2$s",
-							"author": {
-								"self": "https://hibernate.atlassian.net/rest/api/2/user?accountId=557058%%3A18cf44bb-bc9b-4e8d-b1b7-882969ddc8e5",
-								"accountId": "557058:18cf44bb-bc9b-4e8d-b1b7-882969ddc8e5"
-							},
-							"body": "this is a comment 😉   123",
-							"updateAuthor": {
-								"self": "https://hibernate.atlassian.net/rest/api/2/user?accountId=557058%%3A18cf44bb-bc9b-4e8d-b1b7-882969ddc8e5",
-								"accountId": "557058:18cf44bb-bc9b-4e8d-b1b7-882969ddc8e5"
-							},
-							"created": "2024-09-16T01:03:48.558-0700",
-							"updated": "2024-09-17T08:34:02.203-0700",
-							"jsdPublic": true
-							}
-							"""
-							.formatted(issueId, commentId),
-					JiraComment.class);
-		} catch (JsonProcessingException e) {
-			throw new RuntimeException(e);
-		}
+		return objectMapper.readValue(
+				"""
+						{
+						"self": "https://hibernate.atlassian.net/rest/api/2/issue/%1$s/comment/%2$s",
+						"id": "%2$s",
+						"author": {
+							"self": "https://hibernate.atlassian.net/rest/api/2/user?accountId=557058%%3A18cf44bb-bc9b-4e8d-b1b7-882969ddc8e5",
+							"accountId": "557058:18cf44bb-bc9b-4e8d-b1b7-882969ddc8e5"
+						},
+						"body": "this is a comment 😉   123",
+						"updateAuthor": {
+							"self": "https://hibernate.atlassian.net/rest/api/2/user?accountId=557058%%3A18cf44bb-bc9b-4e8d-b1b7-882969ddc8e5",
+							"accountId": "557058:18cf44bb-bc9b-4e8d-b1b7-882969ddc8e5"
+						},
+						"created": "2024-09-16T01:03:48.558-0700",
+						"updated": "2024-09-17T08:34:02.203-0700",
+						"jsdPublic": true
+						}
+						"""
+						.formatted(issueId, commentId),
+				JiraComment.class);
 	}
 
 	private JiraComment sampleCopiedComment(Long issueId, Long commentId) {
-		try {
-			return objectMapper.readValue(
-					"""
-							{
-							"self": "https://hibernate.atlassian.net/rest/api/2/issue/%1$s/comment/%2$s",
-							"id": "%2$s",
-							"author": {
-								"self": "https://hibernate.atlassian.net/rest/api/2/user?accountId=%1$s%%3A18cf44bb-bc9b-4e8d-b1b7-882969ddc8e5",
-								"accountId": "557058:18cf44bb-bc9b-4e8d-b1b7-882969ddc8e5"
-							},
-							"body": "{quote}This [comment|https://hibernate.atlassian.net/browse/JIRATEST1-%1$s?focusedCommentId=%2$s] was posted by the [user :18cf44bb-bc9b-4e8d-b1b7-882969ddc8e5|https://hibernate.atlassian.net/jira/people/557058:18cf44bb-bc9b-4e8d-b1b7-882969ddc8e5].{quote}\\n\\n\\nthis is a comment 😉   123",
-							"updateAuthor": {
-								"self": "https://hibernate.atlassian.net/rest/api/2/user?accountId=557058%%3A18cf44bb-bc9b-4e8d-b1b7-882969ddc8e5",
-								"accountId": "557058:18cf44bb-bc9b-4e8d-b1b7-882969ddc8e5"
-							},
-							"created": "2024-09-16T01:03:48.558-0700",
-							"updated": "2024-09-17T08:34:02.203-0700",
-							"jsdPublic": true
-							}
-							"""
-							.formatted(issueId, commentId),
-					JiraComment.class);
-		} catch (JsonProcessingException e) {
-			throw new RuntimeException(e);
-		}
+		return objectMapper.readValue(
+				"""
+						{
+						"self": "https://hibernate.atlassian.net/rest/api/2/issue/%1$s/comment/%2$s",
+						"id": "%2$s",
+						"author": {
+							"self": "https://hibernate.atlassian.net/rest/api/2/user?accountId=%1$s%%3A18cf44bb-bc9b-4e8d-b1b7-882969ddc8e5",
+							"accountId": "557058:18cf44bb-bc9b-4e8d-b1b7-882969ddc8e5"
+						},
+						"body": "{quote}This [comment|https://hibernate.atlassian.net/browse/JIRATEST1-%1$s?focusedCommentId=%2$s] was posted by the [user :18cf44bb-bc9b-4e8d-b1b7-882969ddc8e5|https://hibernate.atlassian.net/jira/people/557058:18cf44bb-bc9b-4e8d-b1b7-882969ddc8e5].{quote}\\n\\n\\nthis is a comment 😉   123",
+						"updateAuthor": {
+							"self": "https://hibernate.atlassian.net/rest/api/2/user?accountId=557058%%3A18cf44bb-bc9b-4e8d-b1b7-882969ddc8e5",
+							"accountId": "557058:18cf44bb-bc9b-4e8d-b1b7-882969ddc8e5"
+						},
+						"created": "2024-09-16T01:03:48.558-0700",
+						"updated": "2024-09-17T08:34:02.203-0700",
+						"jsdPublic": true
+						}
+						"""
+						.formatted(issueId, commentId),
+				JiraComment.class);
 	}
 
 	private JiraIssue sample(Long id, String key) {
-		try {
-			String projectKey = key.substring(0, key.lastIndexOf('-'));
-			String issueLinks = hasIssueLinks.get() ? """
-					{
-					"id": "51285",
-					"self": "https://hibernate.atlassian.net/rest/api/2/issueLink/51285",
-					"type": {
-						"id": "10100",
-						"name": "Blocks",
-						"inward": "is blocked by",
-						"outward": "blocks",
-						"self": "https://hibernate.atlassian.net/rest/api/2/issueLinkType/10100"
-					},
-					"inwardIssue": {
-						"id": "2",
-						"key": "%1$s-2",
-						"self": "https://hibernate.atlassian.net/rest/api/2/issue/2"
-					}
-					},
-					{
-					"id": "51288",
-					"self": "https://hibernate.atlassian.net/rest/api/2/issueLink/51288",
-					"type": {
-						"id": "10050",
-						"name": "Cause",
-						"inward": "caused by",
-						"outward": "causes",
-						"self": "https://hibernate.atlassian.net/rest/api/2/issueLinkType/10050"
-					},
-					"outwardIssue": {
-						"id": "7",
-						"key": "%1$s-7",
-						"self": "https://hibernate.atlassian.net/rest/api/2/issue/77237"
-					}
-					}
-					""".formatted(projectKey) : "";
-			return objectMapper.readValue(
-					"""
-							{
-								"id": "%1$s",
-								"self": "https://hibernate.atlassian.net/rest/api/2/issue/%1$s",
-								"key": "%2$s",
-								"fields": {
-								"statuscategorychangedate": "2024-09-12T00:59:51.378-0700",
-								"issuetype": {
-									"self": "https://hibernate.atlassian.net/rest/api/2/issuetype/3",
-									"id": "3",
-									"description": "A task that needs to be done.",
-									"name": "Task"
+		String projectKey = key.substring(0, key.lastIndexOf('-'));
+		String issueLinks = hasIssueLinks.get() ? """
+				{
+				"id": "51285",
+				"self": "https://hibernate.atlassian.net/rest/api/2/issueLink/51285",
+				"type": {
+					"id": "10100",
+					"name": "Blocks",
+					"inward": "is blocked by",
+					"outward": "blocks",
+					"self": "https://hibernate.atlassian.net/rest/api/2/issueLinkType/10100"
+				},
+				"inwardIssue": {
+					"id": "2",
+					"key": "%1$s-2",
+					"self": "https://hibernate.atlassian.net/rest/api/2/issue/2"
+				}
+				},
+				{
+				"id": "51288",
+				"self": "https://hibernate.atlassian.net/rest/api/2/issueLink/51288",
+				"type": {
+					"id": "10050",
+					"name": "Cause",
+					"inward": "caused by",
+					"outward": "causes",
+					"self": "https://hibernate.atlassian.net/rest/api/2/issueLinkType/10050"
+				},
+				"outwardIssue": {
+					"id": "7",
+					"key": "%1$s-7",
+					"self": "https://hibernate.atlassian.net/rest/api/2/issue/77237"
+				}
+				}
+				""".formatted(projectKey) : "";
+		return objectMapper.readValue(
+				"""
+						{
+							"id": "%1$s",
+							"self": "https://hibernate.atlassian.net/rest/api/2/issue/%1$s",
+							"key": "%2$s",
+							"fields": {
+							"statuscategorychangedate": "2024-09-12T00:59:51.378-0700",
+							"issuetype": {
+								"self": "https://hibernate.atlassian.net/rest/api/2/issuetype/3",
+								"id": "3",
+								"description": "A task that needs to be done.",
+								"name": "Task"
+							},
+							"timespent": null,
+							"project": {
+								"self": "https://hibernate.atlassian.net/rest/api/2/project/10322",
+								"id": "10322",
+								"key": "%3$s",
+								"name": "Test project to test Jira features"
+							},
+							"fixVersions": [],
+							"created": "2024-09-12T00:59:50.844-0700",
+							"priority": {
+								"self": "https://hibernate.atlassian.net/rest/api/2/priority/5",
+								"name": "Trivial",
+								"id": "5"
+							},
+							"labels": [
+								"test"
+							],
+							"versions": [],
+							"issuelinks": [ %4$s ],
+							"assignee": {
+								"self": "https://hibernate.atlassian.net/rest/api/2/user?accountId=557058%%3A18cf44bb-bc9b-4e8d-b1b7-882969ddc8e5",
+								"accountId": "557058:18cf44bb-bc9b-4e8d-b1b7-882969ddc8e5"
+							},
+							"updated": "2024-09-17T08:51:23.997-0700",
+							"status": {
+								"self": "https://hibernate.atlassian.net/rest/api/2/status/10100",
+								"description": "",
+								"name": "To Do",
+								"id": "10100"
+							},
+							"components": [],
+							"description": "*some description   aa    aaaaaaa1*",
+							"summary": "First test issue",
+							"creator": {
+								"self": "https://hibernate.atlassian.net/rest/api/2/user?accountId=557058%%3A18cf44bb-bc9b-4e8d-b1b7-882969ddc8e5",
+								"accountId": "557058:18cf44bb-bc9b-4e8d-b1b7-882969ddc8e5"
+							},
+							"customfield_10080": null,
+							"customfield_10081": null,
+							"subtasks": [],
+							"reporter": {
+								"self": "https://hibernate.atlassian.net/rest/api/2/user?accountId=557058%%3A18cf44bb-bc9b-4e8d-b1b7-882969ddc8e5",
+								"accountId": "557058:18cf44bb-bc9b-4e8d-b1b7-882969ddc8e5"
+							},
+							"aggregateprogress": {
+								"progress": 0,
+								"total": 0
+							},
+							"comment": {
+								"comments": [
+								{
+									"self": "https://hibernate.atlassian.net/rest/api/2/issue/%1$s/comment/116631",
+									"id": "116631",
+									"author": {
+									"self": "https://hibernate.atlassian.net/rest/api/2/user?accountId=557058%%3A18cf44bb-bc9b-4e8d-b1b7-882969ddc8e5",
+									"accountId": "557058:18cf44bb-bc9b-4e8d-b1b7-882969ddc8e5"
+									},
+									"body": "this is a comment 😉   123",
+									"updateAuthor": {
+									"self": "https://hibernate.atlassian.net/rest/api/2/user?accountId=557058%%3A18cf44bb-bc9b-4e8d-b1b7-882969ddc8e5",
+									"accountId": "557058:18cf44bb-bc9b-4e8d-b1b7-882969ddc8e5"
+									},
+									"created": "2024-09-16T01:03:48.558-0700",
+									"updated": "2024-09-17T08:34:02.203-0700",
+									"jsdPublic": true
 								},
-								"timespent": null,
-								"project": {
-									"self": "https://hibernate.atlassian.net/rest/api/2/project/10322",
-									"id": "10322",
-									"key": "%3$s",
-									"name": "Test project to test Jira features"
+								{
+									"self": "https://hibernate.atlassian.net/rest/api/2/issue/%1$s/comment/116651",
+									"id": "116651",
+									"author": {
+									"self": "https://hibernate.atlassian.net/rest/api/2/user?accountId=557058%%3A18cf44bb-bc9b-4e8d-b1b7-882969ddc8e5",
+									"accountId": "557058:18cf44bb-bc9b-4e8d-b1b7-882969ddc8e5"
+									},
+									"body": "{quote}This is some quote{quote}\\n\\nSome other comment content goes here:\\n\\n{code:c}and some code goes here 123456789{code}\\n\\nh1. Then we have some title\\n\\n*-_And some more styled text_-* ",
+									"updateAuthor": {
+									"self": "https://hibernate.atlassian.net/rest/api/2/user?accountId=557058%%3A18cf44bb-bc9b-4e8d-b1b7-882969ddc8e5",
+									"accountId": "557058:18cf44bb-bc9b-4e8d-b1b7-882969ddc8e5"
+									},
+									"created": "2024-09-16T11:31:57.870-0700",
+									"updated": "2024-09-17T00:58:37.022-0700",
+									"jsdPublic": true
 								},
-								"fixVersions": [],
-								"created": "2024-09-12T00:59:50.844-0700",
-								"priority": {
-									"self": "https://hibernate.atlassian.net/rest/api/2/priority/5",
-									"name": "Trivial",
-									"id": "5"
+								{
+									"self": "https://hibernate.atlassian.net/rest/api/2/issue/%1$s/comment/116657",
+									"id": "116657",
+									"author": {
+									"self": "https://hibernate.atlassian.net/rest/api/2/user?accountId=557058%%3A18cf44bb-bc9b-4e8d-b1b7-882969ddc8e5",
+									"accountId": "557058:18cf44bb-bc9b-4e8d-b1b7-882969ddc8e5"
+									},
+									"body": "Some text",
+									"updateAuthor": {
+									"self": "https://hibernate.atlassian.net/rest/api/2/user?accountId=557058%%3A18cf44bb-bc9b-4e8d-b1b7-882969ddc8e5",
+									"accountId": "557058:18cf44bb-bc9b-4e8d-b1b7-882969ddc8e5"
+									},
+									"created": "2024-09-17T00:57:35.694-0700",
+									"updated": "2024-09-17T00:57:35.694-0700",
+									"jsdPublic": true
 								},
-								"labels": [
-									"test"
+								{
+									"self": "https://hibernate.atlassian.net/rest/api/2/issue/%1$s/comment/116662",
+									"id": "116662",
+									"author": {
+									"self": "https://hibernate.atlassian.net/rest/api/2/user?accountId=557058%%3A18cf44bb-bc9b-4e8d-b1b7-882969ddc8e5",
+									"accountId": "557058:18cf44bb-bc9b-4e8d-b1b7-882969ddc8e5"
+									},
+									"body": "some comment"
+								}
 								],
-								"versions": [],
-								"issuelinks": [ %4$s ],
-								"assignee": {
-									"self": "https://hibernate.atlassian.net/rest/api/2/user?accountId=557058%%3A18cf44bb-bc9b-4e8d-b1b7-882969ddc8e5",
-									"accountId": "557058:18cf44bb-bc9b-4e8d-b1b7-882969ddc8e5"
-								},
-								"updated": "2024-09-17T08:51:23.997-0700",
-								"status": {
-									"self": "https://hibernate.atlassian.net/rest/api/2/status/10100",
-									"description": "",
-									"name": "To Do",
-									"id": "10100"
-								},
-								"components": [],
-								"description": "*some description   aa    aaaaaaa1*",
-								"summary": "First test issue",
-								"creator": {
-									"self": "https://hibernate.atlassian.net/rest/api/2/user?accountId=557058%%3A18cf44bb-bc9b-4e8d-b1b7-882969ddc8e5",
-									"accountId": "557058:18cf44bb-bc9b-4e8d-b1b7-882969ddc8e5"
-								},
-								"customfield_10080": null,
-								"customfield_10081": null,
-								"subtasks": [],
-								"reporter": {
-									"self": "https://hibernate.atlassian.net/rest/api/2/user?accountId=557058%%3A18cf44bb-bc9b-4e8d-b1b7-882969ddc8e5",
-									"accountId": "557058:18cf44bb-bc9b-4e8d-b1b7-882969ddc8e5"
-								},
-								"aggregateprogress": {
-									"progress": 0,
-									"total": 0
-								},
-								"comment": {
-									"comments": [
-									{
-										"self": "https://hibernate.atlassian.net/rest/api/2/issue/%1$s/comment/116631",
-										"id": "116631",
-										"author": {
-										"self": "https://hibernate.atlassian.net/rest/api/2/user?accountId=557058%%3A18cf44bb-bc9b-4e8d-b1b7-882969ddc8e5",
-										"accountId": "557058:18cf44bb-bc9b-4e8d-b1b7-882969ddc8e5"
-										},
-										"body": "this is a comment 😉   123",
-										"updateAuthor": {
-										"self": "https://hibernate.atlassian.net/rest/api/2/user?accountId=557058%%3A18cf44bb-bc9b-4e8d-b1b7-882969ddc8e5",
-										"accountId": "557058:18cf44bb-bc9b-4e8d-b1b7-882969ddc8e5"
-										},
-										"created": "2024-09-16T01:03:48.558-0700",
-										"updated": "2024-09-17T08:34:02.203-0700",
-										"jsdPublic": true
-									},
-									{
-										"self": "https://hibernate.atlassian.net/rest/api/2/issue/%1$s/comment/116651",
-										"id": "116651",
-										"author": {
-										"self": "https://hibernate.atlassian.net/rest/api/2/user?accountId=557058%%3A18cf44bb-bc9b-4e8d-b1b7-882969ddc8e5",
-										"accountId": "557058:18cf44bb-bc9b-4e8d-b1b7-882969ddc8e5"
-										},
-										"body": "{quote}This is some quote{quote}\\n\\nSome other comment content goes here:\\n\\n{code:c}and some code goes here 123456789{code}\\n\\nh1. Then we have some title\\n\\n*-_And some more styled text_-* ",
-										"updateAuthor": {
-										"self": "https://hibernate.atlassian.net/rest/api/2/user?accountId=557058%%3A18cf44bb-bc9b-4e8d-b1b7-882969ddc8e5",
-										"accountId": "557058:18cf44bb-bc9b-4e8d-b1b7-882969ddc8e5"
-										},
-										"created": "2024-09-16T11:31:57.870-0700",
-										"updated": "2024-09-17T00:58:37.022-0700",
-										"jsdPublic": true
-									},
-									{
-										"self": "https://hibernate.atlassian.net/rest/api/2/issue/%1$s/comment/116657",
-										"id": "116657",
-										"author": {
-										"self": "https://hibernate.atlassian.net/rest/api/2/user?accountId=557058%%3A18cf44bb-bc9b-4e8d-b1b7-882969ddc8e5",
-										"accountId": "557058:18cf44bb-bc9b-4e8d-b1b7-882969ddc8e5"
-										},
-										"body": "Some text",
-										"updateAuthor": {
-										"self": "https://hibernate.atlassian.net/rest/api/2/user?accountId=557058%%3A18cf44bb-bc9b-4e8d-b1b7-882969ddc8e5",
-										"accountId": "557058:18cf44bb-bc9b-4e8d-b1b7-882969ddc8e5"
-										},
-										"created": "2024-09-17T00:57:35.694-0700",
-										"updated": "2024-09-17T00:57:35.694-0700",
-										"jsdPublic": true
-									},
-									{
-										"self": "https://hibernate.atlassian.net/rest/api/2/issue/%1$s/comment/116662",
-										"id": "116662",
-										"author": {
-										"self": "https://hibernate.atlassian.net/rest/api/2/user?accountId=557058%%3A18cf44bb-bc9b-4e8d-b1b7-882969ddc8e5",
-										"accountId": "557058:18cf44bb-bc9b-4e8d-b1b7-882969ddc8e5"
-										},
-										"body": "some comment"
-									}
-									],
-									"self": "https://hibernate.atlassian.net/rest/api/2/issue/%1$s/comment",
-									"maxResults": 4,
-									"total": 4,
-									"startAt": 0
-								}
-								}
+								"self": "https://hibernate.atlassian.net/rest/api/2/issue/%1$s/comment",
+								"maxResults": 4,
+								"total": 4,
+								"startAt": 0
 							}
-							"""
-							.formatted(id, key, projectKey, issueLinks),
-					JiraIssue.class);
-		} catch (JsonProcessingException e) {
-			throw new RuntimeException(e);
-		}
+							}
+						}
+						"""
+						.formatted(id, key, projectKey, issueLinks),
+				JiraIssue.class);
 	}
 
 	private static String jiraKey(Long id) {
